@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şarkı Atölyesi</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e2ddd3;
+    --accent: #b4531f; --accent-ink: #ffffff; --soft: #f3ece2; --bad: #a1271b; --good: #2f6b3a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614; --panel: #211f1c; --ink: #efeae1; --muted: #a39c90; --line: #35322d;
+      --accent: #e08a4f; --accent-ink: #1a1200; --soft: #2a2723; --bad: #f08a7c; --good: #8fcf9b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 20px 24px 4px; max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; padding: 16px 24px 40px; max-width: 1180px; margin: 0 auto; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  .hint { color: var(--muted); font-size: 12.5px; font-weight: 400; margin: 3px 0 0; }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--ink); font: inherit;
+  }
+  textarea { resize: vertical; min-height: 104px; line-height: 1.45; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; }
+  button:hover { background: var(--soft); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 10px 18px; }
+  button.primary:hover { filter: brightness(1.07); background: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.small { padding: 3px 9px; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chips button { border-radius: 999px; font-size: 13px; padding: 3px 11px; }
+  .part { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-top: 10px; background: var(--soft); }
+  .part-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .part-head select { width: auto; flex: 0 0 auto; }
+  .part-head .secs { width: 74px; flex: 0 0 auto; }
+  .part-head span { color: var(--muted); font-size: 13px; }
+  .part-head .spacer { flex: 1; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  .row .grow { flex: 1; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 14px; }
+  .check input { margin-top: 4px; }
+  .total { color: var(--muted); font-size: 13px; }
+  .total.over { color: var(--bad); font-weight: 600; }
+  .msg { margin-top: 10px; font-size: 14px; min-height: 1.4em; }
+  .msg.bad { color: var(--bad); }
+  .msg.good { color: var(--good); }
+  .banner { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; }
+  .job { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; margin-bottom: 8px; font-size: 14px; }
+  .job.error { border-color: var(--bad); }
+  .job.done { border-color: var(--good); }
+  .job small { color: var(--muted); display: block; overflow-wrap: anywhere; }
+  .job.error small { color: var(--bad); }
+  .song { border-top: 1px solid var(--line); padding: 14px 0; }
+  .song:first-child { border-top: 0; padding-top: 0; }
+  .song h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .song time { color: var(--muted); font-size: 12.5px; }
+  .song audio { width: 100%; margin: 8px 0 6px; height: 36px; }
+  .sliders { display: grid; grid-template-columns: auto 1fr 52px; gap: 4px 10px; align-items: center; font-size: 13px; margin-top: 4px; }
+  .sliders output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .actions .note { color: var(--muted); font-size: 12.5px; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Şarkı Atölyesi</h1>
+  <p>Sözleri yaz, tarzı seç, kendi sesinle şarkıya çevir.</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="h-new">
+    <h2 id="h-new">Yeni şarkı</h2>
+    <div id="voice-warning" class="banner" hidden>Henüz klonlanmış bir sesin yok. Önce bir terminalde <code>node clone-voice.js "kayıt dosyan"</code> komutunu çalıştır.</div>
+
+    <label for="title">Şarkının adı</label>
+    <input id="title" type="text" maxlength="80" placeholder="Örneğin: Yaz Akşamı">
+
+    <label for="style">Tarz</label>
+    <input id="style" type="text" placeholder="upbeat turkish pop, ukulele, cheerful">
+    <p class="hint">Virgülle ayır ve İngilizce yaz: tür, enstrüman, hava. Sanatçı ya da grup adı yazma, reddedilir.</p>
+    <div class="chips" id="presets"></div>
+
+    <label for="avoid">İstemediklerin</label>
+    <input id="avoid" type="text" placeholder="ballad, sad, slow tempo">
+
+    <label class="check"><input id="low" type="checkbox" checked>
+      <span>Rahat, alçak perdede söylet <span class="hint" style="display:block">Tiz, uzun ve gırtlaktan notaları engeller; klonlanmış ses bunlarda bozuluyor.</span></span>
+    </label>
+
+    <label>Sözler</label>
+    <div id="parts"></div>
+    <div class="row">
+      <button type="button" id="add-part">+ Bölüm ekle</button>
+      <span class="grow"></span>
+      <span class="total" id="total"></span>
+    </div>
+
+    <div class="row">
+      <label for="takes" style="margin:0">Deneme sayısı</label>
+      <select id="takes" style="width:auto"><option>1</option><option>2</option><option>3</option></select>
+      <span class="grow"></span>
+      <button type="button" class="primary" id="make">Şarkıyı üret</button>
+    </div>
+    <p class="hint">Her deneme ayrı bir melodiyle çıkar ve ElevenLabs kredisi harcar. Bir deneme birkaç dakika sürer.</p>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <div>
+    <section class="panel" id="jobs-panel" hidden aria-labelledby="h-jobs" style="margin-bottom:20px">
+      <h2 id="h-jobs">Şu an</h2>
+      <div id="jobs"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-songs">
+      <h2 id="h-songs">Şarkıların</h2>
+      <div id="songs"><p class="empty">Yükleniyor…</p></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const TYPES = { verse: "Kıta", chorus: "Nakarat", bridge: "Köprü", intro: "Giriş", outro: "Bitiş" };
+const PRESETS = [
+  { name: "Ukuleleli neşeli pop", style: "ukulele-led, strummed ukulele as the main instrument, upbeat turkish pop, cheerful, playful, bouncy beat, hand claps", avoid: "ballad, sad, slow tempo" },
+  { name: "Akustik balad", style: "turkish acoustic love ballad, warm, heartfelt, acoustic guitar, soft piano, gentle strings, slow tempo", avoid: "" },
+  { name: "Troll pop", style: "turkish pop, comedy song, tongue-in-cheek, mock-serious, bouncy dance beat, bright synths, hand claps", avoid: "rock, sad" },
+  { name: "Anadolu rock", style: "turkish anatolian rock, electric guitar, baglama, driving drums, warm, energetic", avoid: "electronic, synth pop" },
+];
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+// ---------- Lyrics editor ----------
+let parts = [
+  { type: "verse", text: "", seconds: 25 },
+  { type: "chorus", text: "", seconds: 25 },
+];
+
+function renderParts() {
+  const box = $("parts");
+  box.replaceChildren(...parts.map((part, index) => {
+    const type = el("select", { ariaLabel: "Bölüm türü" }, ...Object.entries(TYPES).map(([value, name]) => el("option", { value, textContent: name, selected: value === part.type })));
+    type.onchange = () => { part.type = type.value; };
+    const secs = el("input", { type: "number", min: 3, max: 120, value: part.seconds, className: "secs", ariaLabel: "Süre, saniye" });
+    secs.oninput = () => { part.seconds = Number(secs.value); renderTotal(); };
+    const up = el("button", { type: "button", className: "small", textContent: "↑", title: "Yukarı taşı", ariaLabel: "Yukarı taşı", disabled: index === 0 });
+    up.onclick = () => { [parts[index - 1], parts[index]] = [parts[index], parts[index - 1]]; renderParts(); };
+    const down = el("button", { type: "button", className: "small", textContent: "↓", title: "Aşağı taşı", ariaLabel: "Aşağı taşı", disabled: index === parts.length - 1 });
+    down.onclick = () => { [parts[index + 1], parts[index]] = [parts[index], parts[index + 1]]; renderParts(); };
+    const copy = el("button", { type: "button", className: "small", textContent: "Çoğalt" });
+    copy.onclick = () => { parts.splice(index + 1, 0, { ...part }); renderParts(); };
+    const remove = el("button", { type: "button", className: "small", textContent: "Sil", disabled: parts.length === 1 });
+    remove.onclick = () => { parts.splice(index, 1); renderParts(); };
+    const text = el("textarea", { value: part.text, placeholder: "Bu bölümün sözleri, her satır ayrı bir dize", ariaLabel: "Sözler" });
+    text.oninput = () => { part.text = text.value; };
+    return el("div", { className: "part" },
+      el("div", { className: "part-head" }, type, secs, el("span", { textContent: "sn" }), el("span", { className: "spacer" }), up, down, copy, remove),
+      text);
+  }));
+  renderTotal();
+}
+
+function renderTotal() {
+  const total = parts.reduce((sum, part) => sum + (Number(part.seconds) || 0), 0);
+  const node = $("total");
+  node.textContent = `Toplam ${Math.floor(total / 60)} dk ${Math.round(total % 60)} sn (en çok 5 dk)`;
+  node.classList.toggle("over", total > 300);
+}
+
+$("add-part").onclick = () => { parts.push({ type: "verse", text: "", seconds: 25 }); renderParts(); };
+$("presets").append(...PRESETS.map((preset) => {
+  const button = el("button", { type: "button", textContent: preset.name });
+  button.onclick = () => { $("style").value = preset.style; $("avoid").value = preset.avoid; };
+  return button;
+}));
+
+function loadForm(song) {
+  $("title").value = song.title.replace(/ \(deneme \d+\)$/, "");
+  $("style").value = song.form.style ?? "";
+  $("avoid").value = song.form.avoid ?? "";
+  $("low").checked = song.form.lowRegister !== false;
+  parts = song.form.sections.map((section) => ({ ...section }));
+  renderParts();
+  showMsg("Sözler ve tarz forma yüklendi; değiştirip yeniden üretebilirsin.", "good");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- Server calls ----------
+function showMsg(text, kind = "") { const node = $("msg"); node.textContent = text; node.className = `msg ${kind}`; }
+
+async function post(url, body) {
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error ?? `Hata ${response.status}`);
+  return data;
+}
+
+$("make").onclick = async () => {
+  const button = $("make");
+  button.disabled = true;
+  try {
+    const data = await post("/api/songs", {
+      title: $("title").value, style: $("style").value, avoid: $("avoid").value,
+      lowRegister: $("low").checked, sections: parts, takes: Number($("takes").value),
+    });
+    showMsg(`${data.queued} deneme sıraya alındı. İlerlemeyi sağda görebilirsin.`, "good");
+    refresh();
+  } catch (err) {
+    showMsg(err.message, "bad");
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// ---------- Jobs and library ----------
+const songNodes = new Map(); // id -> { node, updatedAt }, so playing audio is not rebuilt on every poll
+
+function renderJobs(jobs) {
+  const active = jobs.filter((job) => job.status !== "done").slice(-6);
+  $("jobs-panel").hidden = active.length === 0;
+  $("jobs").replaceChildren(...active.map((job) => el("div", { className: `job ${job.status}` },
+    el("strong", { textContent: job.title }),
+    el("small", { textContent: job.status === "error" ? `Başarısız: ${job.error}` : job.step }))));
+}
+
+function songNode(song) {
+  const audio = el("audio", { controls: true, preload: "none", src: `/audio/${song.id}/song.mp3?v=${Math.round(song.updatedAt)}` });
+  const slider = (name, value) => {
+    const input = el("input", { type: "range", min: -24, max: 12, step: 1, value, ariaLabel: name });
+    const out = el("output", { textContent: `${value} dB` });
+    input.oninput = () => { out.textContent = `${input.value} dB`; };
+    return { input, out, row: [el("span", { textContent: name }), input, out] };
+  };
+  const voice = slider("Sesin", song.mix.vocalDb);
+  const music = slider("Müzik", song.mix.instrumentDb);
+  const note = el("span", { className: "note" });
+  const settings = () => ({ vocalDb: Number(voice.input.value), instrumentDb: Number(music.input.value) });
+  const run = async (button, url, doneText) => {
+    button.disabled = true;
+    note.textContent = "Çalışıyor…";
+    try {
+      await post(url, settings());
+      note.textContent = doneText;
+      refresh();
+    } catch (err) {
+      note.textContent = err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  const actions = el("div", { className: "actions" });
+  if (song.canMix) {
+    const apply = el("button", { type: "button", className: "small", textContent: "Dengeyi uygula" });
+    apply.onclick = () => run(apply, `/api/songs/${song.id}/mix`, "Denge güncellendi.");
+    actions.append(apply);
+  }
+  if (song.canRevoice) {
+    const revoice = el("button", { type: "button", className: "small", textContent: "Sesi yenile", title: "Vokali şu anki klonlanmış sesinle yeniden çevirir. Melodi aynı kalır, kredi harcar." });
+    revoice.onclick = () => {
+      if (confirm("Vokal, şu anki klonlanmış sesinle yeniden çevrilecek. Melodi değişmez, ama bu işlem kredi harcar. Devam edilsin mi?")) {
+        run(revoice, `/api/songs/${song.id}/revoice`, "Sıraya alındı.");
+      }
+    };
+    actions.append(revoice);
+  }
+  if (song.form) {
+    const edit = el("button", { type: "button", className: "small", textContent: "Sözleri forma al" });
+    edit.onclick = () => loadForm(song);
+    actions.append(edit);
+  }
+  actions.append(el("a", { href: `/audio/${song.id}/song.mp3`, download: `${song.title}.mp3`, textContent: "İndir", style: "font-size:13px;color:var(--accent)" }), note);
+  if (!song.canMix) note.textContent = "Dengeyi değiştirmek için önce sesi yenile.";
+
+  return el("article", { className: "song" },
+    el("h3", { textContent: song.title }),
+    el("time", { textContent: new Date(song.createdAt).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" }) }),
+    audio,
+    el("div", { className: "sliders" }, ...voice.row, ...music.row),
+    actions);
+}
+
+function renderSongs(songs) {
+  const box = $("songs");
+  if (songs.length === 0) {
+    songNodes.clear();
+    box.replaceChildren(el("p", { className: "empty", textContent: "Henüz şarkı yok. Soldan ilkini üret." }));
+    return;
+  }
+  const nodes = songs.map((song) => {
+    const key = `${song.updatedAt}|${song.canMix}`;
+    const cached = songNodes.get(song.id);
+    if (cached && cached.key === key) return cached.node;
+    const node = songNode(song);
+    songNodes.set(song.id, { node, key });
+    return node;
+  });
+  for (const id of [...songNodes.keys()]) if (!songs.some((song) => song.id === id)) songNodes.delete(id);
+  const current = [...box.children];
+  if (current.length !== nodes.length || nodes.some((node, index) => node !== current[index])) box.replaceChildren(...nodes);
+}
+
+let timer;
+async function refresh() {
+  clearTimeout(timer);
+  let busy = false;
+  try {
+    const state = await (await fetch("/api/state")).json();
+    $("voice-warning").hidden = state.hasVoice;
+    renderJobs(state.jobs);
+    renderSongs(state.songs);
+    busy = state.jobs.some((job) => job.status === "queued" || job.status === "running");
+  } catch {
+    $("songs").replaceChildren(el("p", { className: "empty", textContent: "Sunucuya ulaşılamıyor. Terminalde node server.js çalışıyor mu?" }));
+    songNodes.clear();
+  }
+  timer = setTimeout(refresh, busy ? 2500 : 15000);
+}
+
+renderParts();
+refresh();
+</script>
+</body>
+</html>

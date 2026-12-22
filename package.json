@@ -1,0 +1,21 @@
+{
+  "name": "sarki-atolyesi",
+  "version": "1.0.0",
+  "description": "Make songs sung in your own cloned voice with ElevenLabs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.85.0",
+    "adm-zip": "^0.6.1",
+    "dotenv": "^18.0.10"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,15 @@
+# Local secrets written by `elevenlabs onboard`
+/.env
+
+# Dependencies
+/node_modules
+
+# Your own voice, lyrics and generated audio stay on this computer
+/voice*.json
+/song*.json
+!/song.example.json
+/output
+/songs
+
+# Editor and tool settings
+/.claude

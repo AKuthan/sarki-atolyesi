@@ -1,0 +1,61 @@
+{
+  "chunks": [
+    {
+      "text": "[Verse 1]\nSabah erkenden yola çıktım\nCebimde bir simit, elimde çay\nGüneş omzuma dokundu usulca\nBugün güzel bir gün olacak",
+      "durationMs": 20000,
+      "positiveStyles": [
+        "ukulele-led",
+        "strummed ukulele as the main instrument",
+        "upbeat turkish pop",
+        "cheerful",
+        "playful",
+        "tongue-in-cheek",
+        "bouncy beat",
+        "hand claps",
+        "clean smooth male vocals in a low comfortable register"
+      ],
+      "negativeStyles": [
+        "falsetto",
+        "high notes",
+        "belting",
+        "screaming",
+        "long sustained notes",
+        "growl",
+        "raspy",
+        "throaty",
+        "vocal fry",
+        "gritty vocals",
+        "ballad",
+        "sad",
+        "slow tempo"
+      ],
+      "contextAdherence": "high"
+    },
+    {
+      "text": "[Chorus]\nHadi gel, yürüyelim sahile\nDalgalar bize eşlik etsin\nHadi gel, bırak her şeyi geride\nBu şarkı bugün bizim olsun",
+      "durationMs": 20000,
+      "positiveStyles": [
+        "strummed ukulele",
+        "catchy singalong chorus",
+        "low comfortable register",
+        "clean smooth vocals"
+      ],
+      "negativeStyles": [
+        "falsetto",
+        "high notes",
+        "belting",
+        "screaming",
+        "long sustained notes",
+        "growl",
+        "raspy",
+        "throaty",
+        "vocal fry",
+        "gritty vocals",
+        "ballad",
+        "sad",
+        "slow tempo"
+      ],
+      "contextAdherence": "high"
+    }
+  ]
+}
